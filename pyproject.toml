@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ownerssecret"
+version = "0.1.0"
+description = "Hides secret values in what an AI coding agent reads back from its tools. A hook for Claude Code; when it breaks, nothing gets through."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Natthasith Pongpetch", email = "natthasithp@users.noreply.github.com" }]
+keywords = ["ai-agents", "claude-code", "secrets", "redaction", "masking", "guardrails"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Security",
+]
+
+[project.scripts]
+ownerssecret = "ownerssecret.__main__:main"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/natthasithp/OwnersSecret"
+Source = "https://github.com/natthasithp/OwnersSecret"
+Changelog = "https://github.com/natthasithp/OwnersSecret/blob/main/CHANGELOG.md"
+Issues = "https://github.com/natthasithp/OwnersSecret/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ownerssecret = ["bash_env.sh", "config.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

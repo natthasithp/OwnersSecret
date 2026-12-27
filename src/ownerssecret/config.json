@@ -1,0 +1,7 @@
+{
+  "settings": [".env*", "*/.env*"],
+  "by_name": ["~/.oci/config"],
+  "secrets": ["~/.ssh/*", "~/.aws/credentials", "~/.netrc", "~/.git-credentials", "~/.config/rclone/rclone.conf", "~/.claude/.credentials.json"],
+  "words": [],
+  "stores": []
+}
