@@ -48,15 +48,32 @@ class Finder:
     """Finds many values at once. pieces = also a part of 12 characters or more, when that part looks random itself."""
 
     def __init__(self, pieces):
-        self.pieces, self.grams = pieces, {}
+        self.pieces, self.grams, self.waiting, self.finds = pieces, {}, [], 0
 
     def add(self, form, value, name):
-        for at in range(0, len(form) - GRAM + 1 if self.pieces else 1, STEP):
-            self.grams.setdefault(form[at:at + GRAM], []).append((at, form, value, name))
+        if self.pieces:
+            self.waiting.append((form, value, name))
+        else:
+            self.grams.setdefault(form[:GRAM], []).append((0, form, value, name))
+
+    def _index(self, only=None):
+        """{8 characters: places in the values}. only = the ones of one text: a hook looks at one or two texts, and all of them take far longer"""
+        g = {}
+        for form, value, name in self.waiting:
+            for at in range(0, len(form) - GRAM + 1, STEP):
+                k = form[at:at + GRAM]
+                if only is None or k in only:
+                    g.setdefault(k, []).append((at, form, value, name))
+        return g
 
     def find(self, s):
-        g, end = self.grams, -1
-        for i in [i for i in range(len(s) - GRAM + 1) if s[i:i + GRAM] in g]:
+        end = -1
+        if self.waiting:
+            self.finds += 1
+            if self.finds > 3:                                   # many texts in one result: from here on the whole index is cheaper
+                self.grams, self.waiting = self._index(), []
+        g = self._index({s[i:i + GRAM] for i in range(len(s) - GRAM + 1)}) if self.waiting else self.grams
+        for i in [i for i in range(len(s) - GRAM + 1) if s[i:i + GRAM] in g] if g else ():
             if i + GRAM <= end:
                 continue
             for at, form, value, name in g[s[i:i + GRAM]]:
@@ -88,7 +105,7 @@ class Masker:
             # also found with line ends, blanks or commas between its characters. The first line of a key file begins alike in all of them
             if random_looking(bare, MIN) and not re.search(r"\s|^(?:MII|b3BlbnNzaC1)", v):
                 back = SEP.sub("", v[::-1])
-                for f in {SEP.sub("", f) for f in fs}:
+                for f in {f if f.isalnum() else SEP.sub("", f) for f in fs}:
                     self.squeezed.add(f, back if f == back else bare, name)
 
     def secret_name(self, n):

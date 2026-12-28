@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ownerssecret"
-version = "0.1.0"
+version = "0.1.1"
 description = "Hides secret values in what an AI coding agent reads back from its tools. A hook for Claude Code; when it breaks, nothing gets through."
 readme = "README.md"
 requires-python = ">=3.10"

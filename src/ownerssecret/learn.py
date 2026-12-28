@@ -37,7 +37,13 @@ def files(folder, pattern):
 
 
 def kinds(v):
-    return {"d" if c.isdigit() else "u" if c.isupper() else "l" for c in v if c.isalnum()}
+    out = set()
+    for c in v:
+        if c.isalnum():
+            out.add("d" if c.isdigit() else "u" if c.isupper() else "l")
+            if len(out) == 3:
+                break
+    return out
 
 
 def random_looking(v, least=20, busy=0.2):
@@ -57,11 +63,12 @@ def _json_pairs(o, name):
 
 
 def _pairs(path, whole, seen):
-    """(name, value) of one file. whole = everything in it is secret, also a value without a name."""
-    with open(path, encoding="utf-8", errors="replace") as f:
-        text = f.read(200_000)
+    """(name, value) of one file. whole = everything in it is secret, also a value without a name. seen = the lines looked at already."""
+    with open(path, "rb") as f:
+        raw = f.read(800_000)
     base = os.path.basename(path)
     if whole:
+        text = raw.decode("utf-8", "replace")[:200_000]
         if "PRIVATE KEY" in text:
             return [(base + "_PRIVATE_KEY", ln.strip()) for ln in text.splitlines() if len(ln.strip()) >= 40 and "-----" not in ln]
         if "-----BEGIN" in text:                                 # certificate or public key
@@ -71,11 +78,14 @@ def _pairs(path, whole, seen):
                 return list(_json_pairs(json.loads(text), base))
             except ValueError:
                 pass                                             # not JSON after all: line by line
-    out = []
-    for ln in text.splitlines():
-        if ln in seen:                                           # old copies of a settings file repeat the same lines
-            continue
-        seen.add(ln)
+    if len(raw) > 200_000:
+        raw = raw.decode("utf-8", "replace")[:200_000].encode()
+    # old copies of a settings file repeat the same lines, thousands of them: compared as they stand in the file, only new ones are read
+    lines = raw.splitlines()
+    fresh = set(lines).difference(seen)
+    seen.update(fresh)
+    out, new = [], b"\n".join([ln for ln in dict.fromkeys(lines) if ln in fresh]) if fresh else b""
+    for ln in dict.fromkeys(new.decode("utf-8", "replace").splitlines()):
         m = (SPACED if whole else SETTING).match(ln)
         if m:
             v = m[2].strip()
